@@ -1,0 +1,657 @@
+import { useState, useEffect, useRef } from "react";
+import { ChevronDown, Download, Mail, MapPin, Globe, ExternalLink, BarChart3, Users, FileText, Database, BrainCircuit, ArrowRight, Briefcase, GraduationCap, Award, Layers, Github, Linkedin } from "lucide-react";
+
+// ─── Animated Counter ───
+function Counter({ end, suffix = "", duration = 2000 }) {
+  const [count, setCount] = useState(0);
+  const [started, setStarted] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    const obs = new IntersectionObserver(
+      ([e]) => { if (e.isIntersecting) setStarted(true); },
+      { threshold: 0.3 }
+    );
+    if (ref.current) obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!started) return;
+    let start = 0;
+    const step = Math.ceil(end / (duration / 16));
+    const timer = setInterval(() => {
+      start += step;
+      if (start >= end) { setCount(end); clearInterval(timer); }
+      else setCount(start);
+    }, 16);
+    return () => clearInterval(timer);
+  }, [started, end, duration]);
+  return <span ref={ref}>{count.toLocaleString()}{suffix}</span>;
+}
+
+// ─── Scroll Reveal ───
+function Reveal({ children, delay = 0 }) {
+  const [vis, setVis] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    const obs = new IntersectionObserver(
+      ([e]) => { if (e.isIntersecting) setVis(true); },
+      { threshold: 0.15 }
+    );
+    if (ref.current) obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, []);
+  return (
+    <div
+      ref={ref}
+      style={{
+        opacity: vis ? 1 : 0,
+        transform: vis ? "translateY(0)" : "translateY(32px)",
+        transition: `all 0.7s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+// ─── Data ───
+const EXPERIENCES = [
+  {
+    year: "2026",
+    role: "Social Media Analyst Assistant",
+    org: "EU Election Observation Mission Bangladesh",
+    type: "International Mission",
+    color: "#003399",
+    desc: "Built real-time social media monitoring infrastructure: 491,900+ posts, 1B+ reactions, interactive dashboards for 200+ EU observers across 299 constituencies. Automated disinformation tracking, sentiment analysis pipelines, and AI-generated campaign video detection.",
+    tags: ["Data Analysis", "EU", "Dashboards", "Election Integrity"],
+  },
+  {
+    year: "2025",
+    role: "National Young & Emerging Evaluator",
+    org: "UNFPA Bangladesh",
+    type: "UN Agency",
+    color: "#0072BC",
+    desc: "Country Programme Evaluation of UNFPA's 10th CP (2022–2026). Designed AI-assisted evidence pipeline using Gemini and NotebookLM. Built 1,078-row analytical matrix as the team's core data infrastructure. Created every data visualisation in the final report. 60+ stakeholder consultations.",
+    tags: ["Evaluation", "UNEG Standards", "AI Workflows", "OECD-DAC"],
+  },
+  {
+    year: "2024",
+    role: "Project Assistant",
+    org: "Global Alliance for Improved Nutrition (GAIN)",
+    type: "International NGO",
+    color: "#F7941D",
+    desc: "EU co-funded nutrition-sensitive agriculture programme. Coordinated data-driven training delivery for 15,000 farmers (50% women). Managed grant compliance documentation, youth-led enterprise development creating 60+ jobs.",
+    tags: ["Nutrition", "Agriculture", "EU Grants", "Youth"],
+  },
+  {
+    year: "2021–24",
+    role: "Officer – Partnership & Innovation",
+    org: "Swisscontact Bangladesh",
+    type: "Swiss INGO",
+    color: "#E30613",
+    desc: "Designed and scaled a Moodle-based digital training platform from 1 pilot to 30+ government institutes across 12 districts. 1,350 practitioners trained, 185,000+ end beneficiaries. Built monitoring systems, negotiated MOUs, achieved full government ownership.",
+    tags: ["Digital Health", "LMS", "Government Partnership", "Scale"],
+  },
+];
+
+const IMPACT_METRICS = [
+  { value: 185000, suffix: "+", label: "Beneficiaries Reached", icon: Users, color: "#0072BC" },
+  { value: 1078, suffix: "", label: "Evaluation Matrix Rows", icon: Database, color: "#2E8B57" },
+  { value: 491900, suffix: "+", label: "Posts Analysed (EU EOM)", icon: BarChart3, color: "#003399" },
+  { value: 30, suffix: "+", label: "Govt Institutes Digitised", icon: Layers, color: "#E30613" },
+  { value: 60, suffix: "+", label: "Stakeholder Consultations", icon: Globe, color: "#F7941D" },
+  { value: 1350, suffix: "", label: "Practitioners Trained", icon: Award, color: "#8B5CF6" },
+];
+
+const SKILLS = [
+  { category: "Evaluation & M&E", items: ["UNEG Standards", "OECD-DAC Criteria", "Evaluation Matrix Design", "Mixed Methods", "Theory of Change", "Contribution Analysis"] },
+  { category: "Data & Analytics", items: ["Power BI", "Excel (Advanced)", "SPSS", "Stata", "Google Data Studio", "Data Visualisation"] },
+  { category: "AI & Innovation", items: ["Google Gemini", "NotebookLM", "ChatGPT", "AI-Assisted Evaluation", "Dashboard Engineering", "Workflow Automation"] },
+  { category: "Digital Learning", items: ["Moodle LMS", "H5P Content", "Learning Analytics", "Training-of-Trainers", "E-Learning Design", "EdTech Platforms"] },
+  { category: "Project Management", items: ["Grant Compliance", "Budget Tracking", "Stakeholder Coordination", "MOU Negotiation", "Donor Reporting", "Risk Documentation"] },
+];
+
+const PROJECTS = [
+  {
+    title: "CPE Visual Ideas",
+    desc: "Interactive sandbox for presenting complex evaluation findings and equity data without drowning people in 80-page annexes.",
+    tags: ["GitHub Pages", "Evaluation", "Visual Storytelling"],
+    url: "https://rafijahiin.github.io/visualideas/",
+    color: "#0072BC",
+  },
+  {
+    title: "Trend Analysis Playground",
+    desc: "Time-series and indicator breakdowns supporting narrative findings in the UNFPA Country Programme Evaluation.",
+    tags: ["SRHR & GBV", "Excel / BI", "LNOB"],
+    url: "https://rafijahiin.github.io/trend-analysis/",
+    color: "#2E8B57",
+  },
+  {
+    title: "Indicator Theme Explorer",
+    desc: "Interactive overview of indicators by theme and outcome — built to keep the CPE evidence base navigable for the team and reviewers.",
+    tags: ["Evidence System", "Interactive", "GitHub"],
+    url: "https://rafijahiin.github.io/Achievement-by-Theme-withIndicatorDetailsDecember2024/",
+    color: "#8B5CF6",
+  },
+  {
+    title: "Open-Source Community Paramedic LMS",
+    desc: "Swisscontact feature on the Moodle-based e-learning platform I helped build and roll out for Community Paramedic training institutes.",
+    tags: ["Moodle", "Digital Health", "Open Source"],
+    url: "https://www.swisscontact.org/en/news/the-e-learning-platform-for-the-community-paramedic-training-is-now-open-source",
+    color: "#E30613",
+  },
+  {
+    title: "ASTHA × Zaynax Health Partnership",
+    desc: "Media coverage of a public–private partnership extending telehealth and affordable healthcare services through Community Paramedics.",
+    tags: ["Telehealth", "Public–Private", "Media"],
+    url: "https://www.thedailystar.net/business/organisation-news/press-releases/news/zaynax-health-and-astha-join-hands-extend-affordable-healthcare-services-3429726",
+    color: "#F7941D",
+  },
+  {
+    title: "AI Sidecar for Evaluation",
+    desc: "Ongoing experiments with LLM-powered side tools for document review, transcript structuring, and audit trails — small, auditable pieces.",
+    tags: ["NotebookLM", "Gemini", "ChatGPT"],
+    url: null,
+    color: "#003399",
+  },
+];
+function EvalPipeline() {
+  const [activeStep, setActiveStep] = useState(null);
+  const steps = [
+    { id: 0, label: "300+ Documents", sub: "Programme reports, policies, strategies", icon: FileText, color: "#0072BC" },
+    { id: 1, label: "AI Processing", sub: "Gemini + NotebookLM workflows", icon: BrainCircuit, color: "#8B5CF6" },
+    { id: 2, label: "1,078-Row Matrix", sub: "Evidence → Assumption → Indicator", icon: Database, color: "#2E8B57" },
+    { id: 3, label: "160+ Interviews", sub: "Multi-district stakeholder consultations", icon: Users, color: "#F7941D" },
+    { id: 4, label: "Triangulation", sub: "Cross-source validation per assumption", icon: Layers, color: "#E30613" },
+    { id: 5, label: "Final Report", sub: "Findings → Conclusions → Recommendations", icon: BarChart3, color: "#003399" },
+  ];
+
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", justifyContent: "center", alignItems: "center" }}>
+      {steps.map((s, i) => {
+        const Icon = s.icon;
+        const isActive = activeStep === s.id;
+        return (
+          <div key={s.id} style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <div
+              onMouseEnter={() => setActiveStep(s.id)}
+              onMouseLeave={() => setActiveStep(null)}
+              style={{
+                background: isActive ? s.color : "#fff",
+                border: `2px solid ${s.color}`,
+                borderRadius: "16px",
+                padding: "16px 20px",
+                cursor: "pointer",
+                transition: "all 0.35s cubic-bezier(0.16,1,0.3,1)",
+                transform: isActive ? "scale(1.06)" : "scale(1)",
+                boxShadow: isActive ? `0 8px 30px ${s.color}30` : "0 2px 8px rgba(0,0,0,0.06)",
+                minWidth: "130px",
+                textAlign: "center",
+              }}
+            >
+              <Icon size={22} color={isActive ? "#fff" : s.color} style={{ margin: "0 auto 6px" }} />
+              <div style={{ fontSize: "13px", fontWeight: 700, color: isActive ? "#fff" : s.color, lineHeight: 1.3 }}>{s.label}</div>
+              <div style={{
+                fontSize: "11px",
+                color: isActive ? "rgba(255,255,255,0.85)" : "#8896A6",
+                marginTop: "4px",
+                lineHeight: 1.3,
+                maxHeight: isActive ? "40px" : "0",
+                overflow: "hidden",
+                transition: "max-height 0.4s ease",
+              }}>{s.sub}</div>
+            </div>
+            {i < steps.length - 1 && (
+              <ArrowRight size={18} color="#C8D4E0" style={{ flexShrink: 0 }} />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─── Main App ───
+export default function Portfolio() {
+  const [scrollY, setScrollY] = useState(0);
+  const [activeSection, setActiveSection] = useState("hero");
+
+  useEffect(() => {
+    const onScroll = () => setScrollY(window.scrollY);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const navItems = [
+    { id: "experience", label: "Experience" },
+    { id: "impact", label: "Impact" },
+    { id: "projects", label: "Projects" },
+    { id: "methodology", label: "Methodology" },
+    { id: "skills", label: "Skills" },
+    { id: "contact", label: "Contact" },
+  ];
+
+  return (
+    <div style={{ fontFamily: "'DM Sans', 'Segoe UI', sans-serif", color: "#1a2332", background: "#FAFBFD", minHeight: "100vh" }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:wght@600;700;800&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        ::selection { background: #0072BC30; }
+        @keyframes fadeInUp { from { opacity:0; transform:translateY(40px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
+        @keyframes pulse { 0%,100% { opacity:0.4; } 50% { opacity:0.8; } }
+        @keyframes slideIn { from { width:0; } to { width:100%; } }
+        .nav-link { position:relative; text-decoration:none; color:#5A6B7F; font-size:13px; font-weight:500; letter-spacing:0.3px; padding:6px 0; transition:color 0.3s; }
+        .nav-link:hover { color:#0072BC; }
+        .nav-link::after { content:''; position:absolute; bottom:0; left:0; width:0; height:2px; background:#0072BC; transition:width 0.3s; }
+        .nav-link:hover::after { width:100%; }
+        .tag { display:inline-block; padding:4px 10px; border-radius:100px; font-size:11px; font-weight:500; margin:3px 4px 3px 0; }
+        .skill-chip { display:inline-block; padding:6px 14px; border-radius:8px; font-size:12.5px; font-weight:500; margin:4px; background:#EEF3F9; color:#2D5F8A; transition:all 0.25s; cursor:default; }
+        .skill-chip:hover { background:#0072BC; color:#fff; transform:translateY(-2px); box-shadow:0 4px 12px rgba(0,114,188,0.25); }
+        .cta-btn { display:inline-flex; align-items:center; gap:8px; padding:14px 28px; border-radius:10px; font-size:14px; font-weight:600; text-decoration:none; transition:all 0.35s cubic-bezier(0.16,1,0.3,1); cursor:pointer; border:none; }
+        .cta-primary { background:#0072BC; color:#fff; }
+        .cta-primary:hover { background:#005A96; transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,114,188,0.3); }
+        .cta-outline { background:transparent; color:#0072BC; border:2px solid #0072BC; }
+        .cta-outline:hover { background:#0072BC; color:#fff; transform:translateY(-2px); }
+        .card { background:#fff; border-radius:16px; border:1px solid #E8EDF2; transition:all 0.35s cubic-bezier(0.16,1,0.3,1); }
+        .card:hover { border-color:#0072BC40; box-shadow:0 12px 40px rgba(0,114,188,0.08); transform:translateY(-4px); }
+      `}</style>
+
+      {/* ─── NAV ─── */}
+      <nav style={{
+        position: "fixed", top: 0, left: 0, right: 0, zIndex: 100,
+        background: scrollY > 50 ? "rgba(250,251,253,0.92)" : "transparent",
+        backdropFilter: scrollY > 50 ? "blur(16px)" : "none",
+        borderBottom: scrollY > 50 ? "1px solid #E8EDF2" : "1px solid transparent",
+        transition: "all 0.4s",
+        padding: "0 40px",
+      }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center", height: 60 }}>
+          <a href="#hero" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 8 }}>
+            <div style={{ width: 32, height: 32, borderRadius: 8, background: "linear-gradient(135deg, #0072BC, #003399)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 14, fontWeight: 700, fontFamily: "'Playfair Display', serif" }}>R</div>
+            <span style={{ fontWeight: 600, fontSize: 15, color: "#1a2332", letterSpacing: "-0.3px" }}>Rafi Jahin</span>
+          </a>
+          <div style={{ display: "flex", gap: 28, alignItems: "center" }}>
+            {navItems.map(n => (
+              <a key={n.id} href={`#${n.id}`} className="nav-link">{n.label}</a>
+            ))}
+            <a href="#contact" className="cta-btn cta-primary" style={{ padding: "8px 18px", fontSize: 12.5 }}>
+              <Download size={14} /> Get CV
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      {/* ─── HERO ─── */}
+      <section id="hero" style={{
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        padding: "120px 40px 80px",
+        position: "relative",
+        overflow: "hidden",
+      }}>
+        {/* Background elements */}
+        <div style={{ position: "absolute", top: "10%", right: "5%", width: 400, height: 400, borderRadius: "50%", background: "radial-gradient(circle, #0072BC08 0%, transparent 70%)", animation: "pulse 6s ease-in-out infinite" }} />
+        <div style={{ position: "absolute", bottom: "15%", left: "8%", width: 250, height: 250, borderRadius: "50%", background: "radial-gradient(circle, #003399 06 0%, transparent 70%)", animation: "pulse 8s ease-in-out infinite 2s" }} />
+
+        <div style={{ maxWidth: 1100, margin: "0 auto", width: "100%", display: "grid", gridTemplateColumns: "1fr 340px", gap: 60, alignItems: "center" }}>
+          <div>
+            <div style={{ animation: "fadeInUp 0.8s ease-out" }}>
+              <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "#EEF3F9", padding: "6px 16px", borderRadius: 100, marginBottom: 24 }}>
+                <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#22C55E", animation: "pulse 2s infinite" }} />
+                <span style={{ fontSize: 12.5, fontWeight: 500, color: "#2D5F8A" }}>Available for opportunities</span>
+              </div>
+            </div>
+            <h1 style={{
+              fontFamily: "'Playfair Display', serif",
+              fontSize: 52,
+              fontWeight: 800,
+              lineHeight: 1.15,
+              color: "#0F1A2A",
+              letterSpacing: "-1px",
+              animation: "fadeInUp 0.8s ease-out 0.1s both",
+            }}>
+              Turning Data Into<br />
+              <span style={{ color: "#0072BC" }}>Development Decisions</span><br />
+              That Matter
+            </h1>
+            <p style={{
+              fontSize: 17,
+              lineHeight: 1.7,
+              color: "#5A6B7F",
+              marginTop: 24,
+              maxWidth: 520,
+              animation: "fadeInUp 0.8s ease-out 0.25s both",
+            }}>
+              Evaluation specialist & health systems implementer with experience across
+              <strong style={{ color: "#1a2332" }}> UNFPA</strong>,
+              <strong style={{ color: "#1a2332" }}> EU Election Observation Mission</strong>,
+              <strong style={{ color: "#1a2332" }}> Swisscontact</strong>, and
+              <strong style={{ color: "#1a2332" }}> GAIN</strong>.
+              I build data systems, design AI-assisted workflows, and turn programme evidence into decisions — across health, elections, nutrition, and governance.
+            </p>
+            <div style={{ display: "flex", gap: 12, marginTop: 32, animation: "fadeInUp 0.8s ease-out 0.4s both" }}>
+              <a href="#contact" className="cta-btn cta-primary"><Mail size={16} /> Get in Touch</a>
+              <a href="#impact" className="cta-btn cta-outline"><BarChart3 size={16} /> View Impact</a>
+            </div>
+            <div style={{ display: "flex", gap: 24, marginTop: 40, animation: "fadeInUp 0.8s ease-out 0.55s both" }}>
+              {[
+                { n: "4+", l: "Years Experience" },
+                { n: "5", l: "Organisations" },
+                { n: "185K+", l: "Lives Impacted" },
+              ].map((s, i) => (
+                <div key={i} style={{ textAlign: "center" }}>
+                  <div style={{ fontSize: 24, fontWeight: 700, color: "#0072BC", fontFamily: "'Playfair Display', serif" }}>{s.n}</div>
+                  <div style={{ fontSize: 11.5, color: "#8896A6", fontWeight: 500, marginTop: 2 }}>{s.l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Photo placeholder */}
+          <div style={{ animation: "fadeInUp 0.8s ease-out 0.3s both" }}>
+            <div style={{
+              width: 300, height: 370, borderRadius: 24,
+              background: "linear-gradient(160deg, #E8F1F8 0%, #D0E3F0 100%)",
+              border: "3px solid #fff",
+              boxShadow: "0 20px 60px rgba(0,114,188,0.12)",
+              display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+              position: "relative", overflow: "hidden",
+            }}>
+              <div style={{ width: 80, height: 80, borderRadius: "50%", background: "#0072BC20", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
+                <Users size={36} color="#0072BC" />
+              </div>
+              <span style={{ fontSize: 13, color: "#5A6B7F", fontWeight: 500 }}>Your Photo Here</span>
+              <span style={{ fontSize: 11, color: "#8896A6", marginTop: 4 }}>Replace with professional headshot</span>
+              {/* Decorative corner */}
+              <div style={{ position: "absolute", top: -20, right: -20, width: 80, height: 80, borderRadius: "50%", background: "#0072BC15" }} />
+              <div style={{ position: "absolute", bottom: -15, left: -15, width: 60, height: 60, borderRadius: "50%", background: "#003399 10" }} />
+            </div>
+          </div>
+        </div>
+
+        {/* Scroll indicator */}
+        <div style={{ position: "absolute", bottom: 30, left: "50%", transform: "translateX(-50%)", animation: "float 3s ease-in-out infinite", opacity: 0.5 }}>
+          <ChevronDown size={24} color="#0072BC" />
+        </div>
+      </section>
+
+      {/* ─── EXPERIENCE TIMELINE ─── */}
+      <section id="experience" style={{ padding: "100px 40px", background: "#fff" }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+          <Reveal>
+            <div style={{ textAlign: "center", marginBottom: 60 }}>
+              <div style={{ fontSize: 12, fontWeight: 600, color: "#0072BC", letterSpacing: 2, textTransform: "uppercase", marginBottom: 12 }}>Career Journey</div>
+              <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 38, fontWeight: 700, color: "#0F1A2A" }}>Professional Experience</h2>
+              <p style={{ color: "#5A6B7F", fontSize: 15, marginTop: 12, maxWidth: 500, marginLeft: "auto", marginRight: "auto" }}>From election data analysis to UN programme evaluation and digital health systems</p>
+            </div>
+          </Reveal>
+
+          <div style={{ position: "relative" }}>
+            {/* Timeline line */}
+            <div style={{ position: "absolute", left: 24, top: 0, bottom: 0, width: 2, background: "linear-gradient(to bottom, #0072BC, #003399, #E8EDF2)" }} />
+
+            {EXPERIENCES.map((exp, i) => (
+              <Reveal key={i} delay={i * 120}>
+                <div style={{ display: "flex", gap: 32, marginBottom: 36, paddingLeft: 0, position: "relative" }}>
+                  {/* Timeline dot */}
+                  <div style={{ width: 50, flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 20 }}>
+                    <div style={{
+                      width: 14, height: 14, borderRadius: "50%",
+                      background: exp.color, border: "3px solid #fff",
+                      boxShadow: `0 0 0 3px ${exp.color}30`,
+                      zIndex: 1,
+                    }} />
+                    <div style={{ fontSize: 11, fontWeight: 700, color: exp.color, marginTop: 8, whiteSpace: "nowrap" }}>{exp.year}</div>
+                  </div>
+
+                  {/* Card */}
+                  <div className="card" style={{ flex: 1, padding: "24px 28px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 8 }}>
+                      <div>
+                        <h3 style={{ fontSize: 17, fontWeight: 700, color: "#0F1A2A" }}>{exp.role}</h3>
+                        <div style={{ fontSize: 14, color: exp.color, fontWeight: 600, marginTop: 2 }}>{exp.org}</div>
+                      </div>
+                      <span className="tag" style={{ background: `${exp.color}12`, color: exp.color, border: `1px solid ${exp.color}25` }}>{exp.type}</span>
+                    </div>
+                    <p style={{ fontSize: 13.5, color: "#5A6B7F", lineHeight: 1.7, marginTop: 12 }}>{exp.desc}</p>
+                    <div style={{ marginTop: 14 }}>
+                      {exp.tags.map((t, j) => (
+                        <span key={j} className="tag" style={{ background: "#F4F6F9", color: "#4A5B6F", fontSize: 11 }}>{t}</span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── IMPACT METRICS ─── */}
+      <section id="impact" style={{ padding: "100px 40px", background: "linear-gradient(170deg, #0F1A2A 0%, #162B45 100%)", color: "#fff" }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+          <Reveal>
+            <div style={{ textAlign: "center", marginBottom: 60 }}>
+              <div style={{ fontSize: 12, fontWeight: 600, color: "#5BA3D9", letterSpacing: 2, textTransform: "uppercase", marginBottom: 12 }}>By The Numbers</div>
+              <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 38, fontWeight: 700 }}>Measurable Impact</h2>
+            </div>
+          </Reveal>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20 }}>
+            {IMPACT_METRICS.map((m, i) => {
+              const Icon = m.icon;
+              return (
+                <Reveal key={i} delay={i * 80}>
+                  <div style={{
+                    background: "rgba(255,255,255,0.06)",
+                    border: "1px solid rgba(255,255,255,0.1)",
+                    borderRadius: 16,
+                    padding: "28px 24px",
+                    textAlign: "center",
+                    backdropFilter: "blur(8px)",
+                    transition: "all 0.3s",
+                  }}>
+                    <Icon size={24} color={m.color} style={{ marginBottom: 12, opacity: 0.9 }} />
+                    <div style={{ fontSize: 36, fontWeight: 700, fontFamily: "'Playfair Display', serif", color: m.color }}>
+                      <Counter end={m.value} suffix={m.suffix} />
+                    </div>
+                    <div style={{ fontSize: 13, color: "rgba(255,255,255,0.6)", marginTop: 6, fontWeight: 500 }}>{m.label}</div>
+                  </div>
+                </Reveal>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── INNOVATIVE: METHODOLOGY PIPELINE ─── */}
+      <section id="methodology" style={{ padding: "100px 40px", background: "#fff" }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+          <Reveal>
+            <div style={{ textAlign: "center", marginBottom: 16 }}>
+              <div style={{ fontSize: 12, fontWeight: 600, color: "#0072BC", letterSpacing: 2, textTransform: "uppercase", marginBottom: 12 }}>Innovation</div>
+              <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 38, fontWeight: 700, color: "#0F1A2A" }}>AI-Assisted Evaluation Pipeline</h2>
+              <p style={{ color: "#5A6B7F", fontSize: 15, marginTop: 12, maxWidth: 600, marginLeft: "auto", marginRight: "auto" }}>
+                A methodology I designed for UNFPA's Country Programme Evaluation — hover to explore each stage
+              </p>
+            </div>
+          </Reveal>
+          <Reveal delay={200}>
+            <div style={{
+              background: "linear-gradient(135deg, #F8FAFD 0%, #EEF3F9 100%)",
+              borderRadius: 20,
+              padding: "40px 32px",
+              border: "1px solid #E0E8F0",
+              marginTop: 32,
+            }}>
+              <EvalPipeline />
+            </div>
+          </Reveal>
+          <Reveal delay={350}>
+            <div style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: 20,
+              marginTop: 28,
+            }}>
+              <div className="card" style={{ padding: "20px 24px" }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: "#0072BC", marginBottom: 6 }}>The Principle</div>
+                <p style={{ fontSize: 13.5, color: "#5A6B7F", lineHeight: 1.7 }}>
+                  AI accelerates retrieval, organisation, and initial triangulation — but all evaluative judgments remain with the human team. The workflow was designed with this principle embedded.
+                </p>
+              </div>
+              <div className="card" style={{ padding: "20px 24px" }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: "#2E8B57", marginBottom: 6 }}>The Result</div>
+                <p style={{ fontSize: 13.5, color: "#5A6B7F", lineHeight: 1.7 }}>
+                  Full traceability from evidence → sub-finding → finding → conclusion → recommendation. Every data visualisation in the final CPE report. Accelerated the entire evaluation timeline.
+                </p>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ─── SKILLS ─── */}
+      <section id="skills" style={{ padding: "100px 40px", background: "#FAFBFD" }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+          <Reveal>
+            <div style={{ textAlign: "center", marginBottom: 60 }}>
+              <div style={{ fontSize: 12, fontWeight: 600, color: "#0072BC", letterSpacing: 2, textTransform: "uppercase", marginBottom: 12 }}>Capabilities</div>
+              <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 38, fontWeight: 700, color: "#0F1A2A" }}>Skills & Tools</h2>
+            </div>
+          </Reveal>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 20 }}>
+            {SKILLS.map((s, i) => (
+              <Reveal key={i} delay={i * 100}>
+                <div className="card" style={{ padding: "24px 28px" }}>
+                  <h3 style={{ fontSize: 15, fontWeight: 700, color: "#0F1A2A", marginBottom: 14, display: "flex", alignItems: "center", gap: 8 }}>
+                    <div style={{ width: 4, height: 18, borderRadius: 2, background: "#0072BC" }} />
+                    {s.category}
+                  </h3>
+                  <div>
+                    {s.items.map((item, j) => (
+                      <span key={j} className="skill-chip">{item}</span>
+                    ))}
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── EDUCATION ─── */}
+      <section style={{ padding: "80px 40px", background: "#fff" }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+          <Reveal>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
+              <div className="card" style={{ padding: "28px 32px" }}>
+                <GraduationCap size={28} color="#0072BC" style={{ marginBottom: 14 }} />
+                <h3 style={{ fontSize: 17, fontWeight: 700, color: "#0F1A2A" }}>BSc Information Technology</h3>
+                <div style={{ fontSize: 14, color: "#0072BC", fontWeight: 500, marginTop: 4 }}>Jahangirnagar University, Bangladesh</div>
+                <p style={{ fontSize: 13, color: "#5A6B7F", marginTop: 10, lineHeight: 1.6 }}>Information Systems Analysis, Database Management, Digital Learning Technologies, Software Engineering</p>
+              </div>
+              <div className="card" style={{ padding: "28px 32px" }}>
+                <Award size={28} color="#0072BC" style={{ marginBottom: 14 }} />
+                <h3 style={{ fontSize: 17, fontWeight: 700, color: "#0F1A2A" }}>Professional Development</h3>
+                <div style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 10 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#0072BC", flexShrink: 0 }} />
+                    <span style={{ fontSize: 13.5, color: "#3A4B5F" }}>Google Data Analytics Professional Certificate (2023)</span>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#0072BC", flexShrink: 0 }} />
+                    <span style={{ fontSize: 13.5, color: "#3A4B5F" }}>Friedrich-Ebert-Stiftung Research Fellowship (2022)</span>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#0072BC", flexShrink: 0 }} />
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ─── SDG ALIGNMENT ─── */}
+      <section style={{ padding: "60px 40px", background: "linear-gradient(135deg, #EEF3F9, #F8FAFD)" }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+          <Reveal>
+            <div style={{ textAlign: "center", marginBottom: 32 }}>
+              <div style={{ fontSize: 12, fontWeight: 600, color: "#0072BC", letterSpacing: 2, textTransform: "uppercase", marginBottom: 8 }}>UN 2030 Agenda</div>
+              <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, fontWeight: 700, color: "#0F1A2A" }}>SDG Alignment</h2>
+            </div>
+          </Reveal>
+          <div style={{ display: "flex", justifyContent: "center", gap: 20, flexWrap: "wrap" }}>
+            {[
+              { n: 3, title: "Good Health & Well-being", color: "#4C9F38", desc: "Digital training systems reaching 185,000+ beneficiaries; UNFPA evaluation across SRH, GBV, and adolescent health programmes" },
+              { n: 4, title: "Quality Education", color: "#C5192D", desc: "30+ government institutes digitised with Moodle LMS; ToT cascade for 500+ practitioners; scalable EdTech infrastructure" },
+              { n: 5, title: "Gender Equality", color: "#FF3A21", desc: "60% women participation in training programmes; gender analysis in UNFPA evaluation; women's election discourse analysis via data pipelines" },
+            ].map((sdg, i) => (
+              <Reveal key={i} delay={i * 100}>
+                <div className="card" style={{ padding: "24px", width: 300, textAlign: "center" }}>
+                  <div style={{ width: 54, height: 54, borderRadius: 12, background: sdg.color, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, fontWeight: 800, fontFamily: "'Playfair Display', serif", margin: "0 auto 14px" }}>
+                    {sdg.n}
+                  </div>
+                  <h4 style={{ fontSize: 14, fontWeight: 700, color: "#0F1A2A" }}>{sdg.title}</h4>
+                  <p style={{ fontSize: 12.5, color: "#5A6B7F", marginTop: 8, lineHeight: 1.6 }}>{sdg.desc}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── CONTACT ─── */}
+      <section id="contact" style={{ padding: "100px 40px", background: "#fff" }}>
+        <div style={{ maxWidth: 700, margin: "0 auto", textAlign: "center" }}>
+          <Reveal>
+            <div style={{ fontSize: 12, fontWeight: 600, color: "#0072BC", letterSpacing: 2, textTransform: "uppercase", marginBottom: 12 }}>Let's Connect</div>
+            <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 38, fontWeight: 700, color: "#0F1A2A" }}>Get in Touch</h2>
+            <p style={{ color: "#5A6B7F", fontSize: 15, marginTop: 12, marginBottom: 40, lineHeight: 1.7 }}>
+              Open to data & evaluation consultancies, M&E and tech-for-development roles, research collaborations, and academic partnerships.
+            </p>
+          </Reveal>
+
+          <Reveal delay={150}>
+            <div style={{ display: "flex", justifyContent: "center", gap: 16, flexWrap: "wrap", marginBottom: 40 }}>
+              <a href="mailto:rafijahinmsc@gmail.com" className="cta-btn cta-primary" style={{ fontSize: 15 }}>
+                <Mail size={18} /> rafijahinmsc@gmail.com
+              </a>
+              <a href="#" className="cta-btn cta-outline" style={{ fontSize: 15 }}>
+                <Download size={18} /> Download CV
+              </a>
+            </div>
+          </Reveal>
+
+          <Reveal delay={250}>
+            <div style={{ display: "flex", justifyContent: "center", gap: 32 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, color: "#5A6B7F", fontSize: 14 }}>
+                <MapPin size={16} color="#0072BC" /> Dhaka, Bangladesh
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, color: "#5A6B7F", fontSize: 14 }}>
+                <Globe size={16} color="#0072BC" /> Available remotely
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, color: "#5A6B7F", fontSize: 14 }}>
+                <Briefcase size={16} color="#0072BC" /> Open to relocation
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ─── FOOTER ─── */}
+      <footer style={{ padding: "28px 40px", background: "#0F1A2A", color: "rgba(255,255,255,0.45)", textAlign: "center", fontSize: 12.5 }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <span>© 2026 Rafi Jahin. All rights reserved.</span>
+          <span>Dhaka, Bangladesh</span>
+        </div>
+      </footer>
+    </div>
+  );
+}
